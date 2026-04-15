@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <title>🎮 Tic Tac Toe Ultimate — Popup Victory | Regame | Invite</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            min-height: 100vh;
+            background: radial-gradient(ellipse at 30% 40%, #0a0f1c, #03080c);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        .particle {
+            position: fixed;
+            width: 3px;
+            height: 3px;
+            background: rgba(80, 220, 200, 0.5);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: floatParticle 10s infinite linear;
+        }
+
+        @keyframes floatParticle {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            15% { opacity: 0.7; }
+            85% { opacity: 0.7; }
+            100% { transform: translateY(-20vh) rotate(360deg); opacity: 0; }
+        }
+
+        .game-container {
+            background: rgba(12, 28, 34, 0.82);
+            backdrop-filter: blur(20px);
+            border-radius: min(8vw, 72px);
+            box-shadow: 0 25px 45px -12px rgba(0,0,0,0.6), 0 0 0 1px rgba(110, 231, 215, 0.2);
+            padding: clamp(20px, 5vw, 36px);
+            max-width: 650px;
+            width: 100%;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(100, 210, 180, 0.35);
+        }
+
+        .screen {
+            display: none;
+            animation: fadeSlide 0.35s ease-out;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            font-size: clamp(1.8rem, 8vw, 2.8rem);
+            background: linear-gradient(125deg, #C0FFE0, #5EE7D7, #4B9EFF);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-align: center;
+            letter-spacing: -0.5px;
+            margin-bottom: 8px;
+        }
+
+        .sub {
+            text-align: center;
+            color: #8bb5c2;
+            font-weight: 500;
+            margin-bottom: 1.8rem;
+            font-size: clamp(0.7rem, 3vw, 0.9rem);
+            letter-spacing: 0.5px;
+        }
+
+        .mode-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+            margin: 1.8rem 0;
+        }
+
+        .mode-card {
+            background: rgba(255,255,255,0.06);
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(110, 231, 215, 0.3);
+            border-radius: 60px;
+            padding: clamp(12px, 3.5vw, 1rem) clamp(16px, 4vw, 1.8rem);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.25s;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+        }
+
+        .mode-card:hover {
+            transform: translateX(6px) scale(1.01);
+            border-color: #6EE7D7;
+            background: rgba(110, 231, 215, 0.12);
+        }
+
+        .mode-text {
+            font-weight: 700;
+            font-size: clamp(0.9rem, 4vw, 1.2rem);
+            color: #e2f0f0;
+        }
+
+        .mode-icon {
+            font-size: clamp(1.5rem, 6vw, 2rem);
+        }
+
+        .invite-panel {
+            background: rgba(10, 28, 32, 0.95);
+            backdrop-filter: blur(16px);
+            border-radius: 48px;
+            padding: 20px;
+            margin: 16px 0;
+            text-align: center;
+            border: 1px solid #6EE7D7;
+            animation: glowPulse 2s infinite;
+        }
+
+        @keyframes glowPulse {
+            0% { box-shadow: 0 0 0 0 rgba(110,231,215,0.2);}
+            70% { box-shadow: 0 0 0 8px rgba(110,231,215,0);}
+            100% { box-shadow: 0 0 0 0 rgba(110,231,215,0);}
+        }
+
+        .code-display {
+            background: #071217;
+            padding: clamp(10px, 3vw, 16px);
+            border-radius: 48px;
+            font-size: clamp(1.2rem, 7vw, 2rem);
+            font-weight: 800;
+            letter-spacing: 4px;
+            font-family: monospace;
+            border: 1px solid #6EE7D7;
+            margin: 12px 0;
+            color: #6EE7D7;
+            word-break: break-all;
+        }
+
+        button {
+            border: none;
+            background: linear-gradient(105deg, #2c9c8a, #1a6e60);
+            color: white;
+            font-weight: bold;
+            padding: clamp(8px, 3vw, 12px) clamp(16px, 5vw, 24px);
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: clamp(0.75rem, 3.5vw, 0.9rem);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        button.secondary {
+            background: rgba(70, 90, 100, 0.8);
+        }
+
+        button:active {
+            transform: scale(0.97);
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: clamp(8px, 3vw, 14px);
+            background: rgba(0, 0, 0, 0.35);
+            padding: clamp(12px, 4vw, 20px);
+            border-radius: min(8vw, 56px);
+            margin: 16px 0;
+        }
+
+        .cell {
+            aspect-ratio: 1 / 1;
+            background: linear-gradient(145deg, #1e3038, #14242a);
+            border: none;
+            border-radius: clamp(16px, 5vw, 32px);
+            font-size: clamp(2rem, 10vw, 3.5rem);
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.1s linear;
+            box-shadow: 0 8px 0 #0a1217;
+            color: #c0f0e8;
+        }
+
+        .cell:active {
+            transform: translateY(4px);
+            box-shadow: 0 4px 0 #0a1217;
+        }
+
+        .cell.x-style { 
+            color: #6EE7D7; 
+            text-shadow: 0 0 12px #6EE7D7;
+        }
+        .cell.o-style { 
+            color: #F472B6; 
+            text-shadow: 0 0 12px #F472B6;
+        }
+
+        .cell:disabled {
+            transform: translateY(0);
+            opacity: 0.85;
+            cursor: default;
+        }
+
+        .info-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0,0,0,0.45);
+            backdrop-filter: blur(8px);
+            border-radius: 80px;
+            padding: 8px 18px;
+            margin: 14px 0;
+            font-weight: 600;
+            color: #bce0d8;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .status {
+            background: linear-gradient(95deg, #1f6e62, #0e453e);
+            padding: 6px 20px;
+            border-radius: 60px;
+            font-weight: bold;
+            font-size: clamp(0.7rem, 3vw, 0.85rem);
+        }
+
+        .result-area {
+            text-align: center;
+            font-weight: 800;
+            padding: 12px;
+            border-radius: 60px;
+            margin: 10px 0;
+            font-size: clamp(0.85rem, 4vw, 1.1rem);
+            backdrop-filter: blur(12px);
+        }
+
+        .flex-btns {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 18px;
+        }
+
+        footer {
+            text-align: center;
+            font-size: clamp(0.6rem, 2.5vw, 0.7rem);
+            margin-top: 22px;
+            color: #6c9e92;
+        }
+
+        .score-panel {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(0,0,0,0.4);
+            border-radius: 48px;
+            padding: 6px 18px;
+            margin-bottom: 12px;
+            font-weight: bold;
+            font-size: clamp(0.75rem, 3vw, 0.9rem);
+        }
+
+        .score {
+            font-size: clamp(1rem, 4vw, 1.3rem);
+            background: rgba(110,231,215,0.2);
+            padding: 2px 14px;
+            border-radius: 40px;
+        }
+
+        /* Popup Modal Styles */
+        .result-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .popup-card {
+            background: linear-gradient(145deg, #1a2f38, #0e1e24);
+            border-radius: 64px;
+            padding: 32px 28px;
+            text-align: center;
+            max-width: 380px;
+            width: 85%;
+            border: 2px solid #6EE7D7;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.5);
+        }
+
+        .popup-card h2 {
+            font-size: 2.5rem;
+            margin-bottom: 16px;
+        }
+
+        .popup-card.win h2 { color: #6EE7D7; text-shadow: 0 0 15px #6EE7D7; }
+        .popup-card.lose h2 { color: #F472B6; text-shadow: 0 0 15px #F472B6; }
+        .popup-card.draw h2 { color: #FFB347; text-shadow: 0 0 15px #FFB347; }
+
+        .popup-card p {
+            color: #bce0d8;
+            font-size: 1.2rem;
+            margin: 16px 0 24px;
+        }
+
+        .popup-buttons {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+            margin-top: 12px;
+        }
+
+        .popup-buttons button {
+            padding: 12px 24px;
+            font-size: 1rem;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.85);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+        
+        .modal-card {
+            background: #14262e;
+            border-radius: 48px;
+            padding: 28px;
+            width: 90%;
+            max-width: 360px;
+            text-align: center;
+            border: 1px solid #6EE7D7;
+        }
+        
+        .modal-card input {
+            width: 100%;
+            padding: 14px;
+            border-radius: 60px;
+            border: none;
+            background: #0a1a1f;
+            color: #6EE7D7;
+            font-size: 1.1rem;
+            text-align: center;
+            margin: 12px 0;
+            outline: none;
+        }
+        
+        .modal-card h3 {
+            color: #6EE7D7;
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 480px) {
+            .game-container { padding: 18px; }
+            .cell { font-size: 2rem; }
+            .popup-card h2 { font-size: 1.8rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container">
+    <!-- LOGIN SCREEN -->
+    <div id="loginScreen" class="screen active">
+        <h1>🎮 WELCOME 🎮</h1>
+        <div class="sub">Enter your NAME to start playing</div>
+        <div style="text-align: center; margin: 2rem 0;">
+            <input type="text" id="playerNameInput" placeholder="Your Name" maxlength="20" style="width: 80%; max-width: 300px; padding: 14px; border-radius: 60px; border: none; background: #0a1a1f; color: #6EE7D7; font-size: 1.2rem; text-align: center; outline: none; margin-bottom: 1rem;">
+            <br>
+            <button id="startGameBtn">🚀 START PLAYING</button>
+        </div>
+        <footer>✨ Get ready for epic tic-tac-toe battles! Make your name remembered!</footer>
+    </div>
+
+    <!-- MODE SELECTION -->
+    <div id="modeScreen" class="screen">
+        <h1>✨ TIC TAC TOE ✨</h1>
+        <div class="sub" id="welcomeName"></div>
+        <div class="mode-grid">
+            <div class="mode-card" id="botModeBtn"><span class="mode-text">🤖 UNBEATABLE AI</span><span class="mode-icon">⚡</span></div>
+            <div class="mode-card" id="twoPlayerBtn"><span class="mode-text">👥 LOCAL 2-PLAYER</span><span class="mode-icon">🎮</span></div>
+            <div class="mode-card" id="onlineHostBtn"><span class="mode-text">🌐 HOST + INVITE CODE</span><span class="mode-icon">🔗</span></div>
+            <div class="mode-card" id="onlineJoinBtn"><span class="mode-text">📱 JOIN WITH CODE</span><span class="mode-icon">✉️</span></div>
+        </div>
+        <footer>🔁 Works across tabs — share invitation code</footer>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="gameScreen" class="screen">
+        <h1 id="gameModeTitle">⚔️ BATTLE ⚔️</h1>
+        <div class="score-panel" id="scorePanel" style="display: none;">
+            <span>🏆 WIN STREAK</span>
+            <span class="score" id="winStreak">0</span>
+        </div>
+        <div class="info-bar">
+            <span>🎲 TURN</span>
+            <span class="status" id="turnStatus">Your turn</span>
+        </div>
+        <div class="board" id="boardGrid"></div>
+        <div id="gameResult" class="result-area"></div>
+        <div id="onlineInvitePanel" style="display: none;"></div>
+        <div class="flex-btns">
+            <button id="resetGameBtn">🔄 NEW GAME</button>
+            <button id="exitModeBtn" class="secondary">🏠 MENU</button>
+        </div>
+        <footer id="gameFooter">⚡ click to claim victory</footer>
+    </div>
+</div>
+
+<script>
+    // GAME STATE
+    let board = ['', '', '', '', '', '', '', '', ''];
+    let currentPlayer = 'X';
+    let gameActive = true;
+    let gameMode = null;
+    let aiTimeout = null;
+    let playerName = '';
+    let player2Name = '';
+    
+    // Online sync
+    let onlineChannel = null;
+    let myRole = null;
+    let roomCode = null;
+    let winStreak = 0;
+    let pendingPopup = false;
+    
+    // DOM elements
+    const modeScreen = document.getElementById('modeScreen');
+    const gameScreen = document.getElementById('gameScreen');
+    const loginScreen = document.getElementById('loginScreen');
+    const playerNameInput = document.getElementById('playerNameInput');
+    const startGameBtn = document.getElementById('startGameBtn');
+    const welcomeNameSpan = document.getElementById('welcomeName');
+    const boardGrid = document.getElementById('boardGrid');
+    const turnStatusSpan = document.getElementById('turnStatus');
+    const gameResultDiv = document.getElementById('gameResult');
+    const gameModeTitle = document.getElementById('gameModeTitle');
+    const onlineInvitePanel = document.getElementById('onlineInvitePanel');
+    const resetBtn = document.getElementById('resetGameBtn');
+    const exitModeBtn = document.getElementById('exitModeBtn');
+    const gameFooter = document.getElementById('gameFooter');
+    const winStreakSpan = document.getElementById('winStreak');
+    const scorePanel = document.getElementById('scorePanel');
+    
+    const winPatterns = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    
+    function checkWinner(b, sym) { return winPatterns.some(p => p.every(i => b[i] === sym)); }
+    function isBoardFull(b) { return b.every(c => c !== ''); }
+    
+    function playBeep(type) {
+        try {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            const ctx = new AudioContextClass();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.frequency.value = type === 'move' ? 720 : 480;
+            gain.gain.value = 0.12;
+            osc.type = 'sine';
+            osc.start();
+            gain.gain.exponentialRampToValueAtTime(0.00001, ctx.currentTime + 0.25);
+            osc.stop(ctx.currentTime + 0.2);
+        } catch(e) {}
+    }
+    
+    function showResultPopup(winner, winnerName, isDraw = false) {
+        if (pendingPopup) return;
+        pendingPopup = true;
+        
+        const popupDiv = document.createElement('div');
+        popupDiv.className = 'result-popup';
+        
+        let popupClass = '';
+        let title = '';
+        let message = '';
+        
+        if (isDraw) {
+            popupClass = 'draw';
+            title = '🤝 DRAW!';
+            message = 'Great battle! It\'s a tie!';
+        } else if (winner === 'X') {
+            popupClass = 'win';
+            title = '🎉 VICTORY! 🎉';
+            message = `${winnerName} wins the game!`;
+        } else {
+            popupClass = 'lose';
+            title = '💀 DEFEAT! 💀';
+            message = `${winnerName} wins. Better luck next time!`;
+        }
+        
+        popupDiv.innerHTML = `
+            <div class="popup-card ${popupClass}">
+                <h2>${title}</h2>
+                <p>${message}</p>
+                <div class="popup-buttons">
+                    <button id="popupRegameBtn">🔄 REGAME</button>
+                    <button id="popupExitBtn" class="secondary">🏠 EXIT</button>
+                </div>
+            </div>
+        `;
+        
+        document.body.appendChild(popupDiv);
+        
+        const regameBtn = document.getElementById('popupRegameBtn');
+        const exitBtn = document.getElementById('popupExitBtn');
+        
+        regameBtn.addEventListener('click', () => {
+            popupDiv.remove();
+            pendingPopup = false;
+            resetGameLocally();
+        });
+        
+        exitBtn.addEventListener('click', () => {
+            popupDiv.remove();
+            pendingPopup = false;
+            exitToMenu();
+        });
+    }
+    
+    function updateWinStreakUI(reset = false) {
+        if (reset) winStreak = 0;
+        if (winStreakSpan) winStreakSpan.innerText = winStreak;
+        if (scorePanel) scorePanel.style.display = (gameMode === 'ai' || gameMode === 'online_host') ? 'flex' : 'none';
+    }
+    
+    function getCurrentPlayerDisplay() {
+        if (gameMode === 'local') {
+            return currentPlayer === 'X' ? (playerName || 'Player 1') : (player2Name || 'Player 2');
+        } else if (gameMode === 'ai') {
+            return currentPlayer === 'X' ? (playerName || 'You') : 'AI';
+        } else if (gameMode === 'online_host') {
+            return currentPlayer === 'X' ? (playerName || 'Host') : 'Opponent';
+        } else if (gameMode === 'online_guest') {
+            return currentPlayer === 'O' ? (playerName || 'Guest') : 'Opponent';
+        }
+        return currentPlayer === 'X' ? 'X' : 'O';
+    }
+    
+    function refreshUI() {
+        const cells = document.querySelectorAll('.cell');
+        for (let i = 0; i < cells.length; i++) {
+            cells[i].textContent = board[i];
+            cells[i].classList.remove('x-style', 'o-style');
+            if (board[i] === 'X') cells[i].classList.add('x-style');
+            if (board[i] === 'O') cells[i].classList.add('o-style');
+            let disabled = !gameActive || board[i] !== '';
+            if (gameMode?.startsWith('online') && gameActive && !disabled) {
+                if (myRole === 'host' && currentPlayer !== 'X') disabled = true;
+                if (myRole === 'guest' && currentPlayer !== 'O') disabled = true;
+            }
+            cells[i].disabled = disabled;
+        }
+        if (gameActive) {
+            const displayName = getCurrentPlayerDisplay();
+            if (gameMode === 'ai') {
+                turnStatusSpan.innerText = currentPlayer === 'X' ? `✨ ${displayName}'s turn` : '🧠 AI THINKING...';
+            } else if (gameMode === 'local') {
+                turnStatusSpan.innerText = `🎯 ${displayName}'s turn (${currentPlayer})`;
+            } else if (gameMode === 'online_host') {
+                turnStatusSpan.innerText = currentPlayer === 'X' ? `👉 ${displayName}'s turn` : '⏳ WAITING FOR OPPONENT';
+            } else if (gameMode === 'online_guest') {
+                turnStatusSpan.innerText = currentPlayer === 'O' ? `👉 ${displayName}'s turn` : '⏳ WAITING FOR OPPONENT';
+            }
+        }
+    }
+    
+    function evaluateAndEndGame() {
+        if (checkWinner(board, 'X')) {
+            gameActive = false;
+            let winnerName = '';
+            if (gameMode === 'local') winnerName = playerName || 'Player 1';
+            else if (gameMode === 'ai') winnerName = playerName || 'You';
+            else if (gameMode === 'online_host') winnerName = (myRole === 'host') ? (playerName || 'Host') : 'Opponent';
+            else if (gameMode === 'online_guest') winnerName = (myRole === 'guest') ? (playerName || 'Guest') : 'Opponent';
+            
+            if (gameMode === 'ai') { winStreak++; updateWinStreakUI(); playBeep('win'); }
+            else if (gameMode === 'online_host' && myRole === 'host') { winStreak++; updateWinStreakUI(); playBeep('win'); }
+            else if (gameMode === 'online_guest' && myRole === 'guest') { winStreak++; updateWinStreakUI(); playBeep('win'); }
+            else { winStreak = 0; updateWinStreakUI(); playBeep('lose'); }
+            
+            refreshUI();
+            showResultPopup('X', winnerName, false);
+            return true;
+        }
+        if (checkWinner(board, 'O')) {
+            gameActive = false;
+            let winnerName = '';
+            if (gameMode === 'local') winnerName = player2Name || 'Player 2';
+            else if (gameMode === 'ai') winnerName = 'AI';
+            else if (gameMode === 'online_host') winnerName = (myRole === 'host') ? 'Opponent' : (playerName || 'Guest');
+            else if (gameMode === 'online_guest') winnerName = (myRole === 'guest') ? 'Opponent' : (playerName || 'Host');
+            
+            if (gameMode === 'online_host' && myRole !== 'host') { winStreak++; updateWinStreakUI(); playBeep('win'); }
+            else if (gameMode === 'online_guest' && myRole !== 'guest') { winStreak++; updateWinStreakUI(); playBeep('win'); }
+            else { winStreak = 0; updateWinStreakUI(); playBeep('lose'); }
+            
+            refreshUI();
+            showResultPopup('O', winnerName, false);
+            return true;
+        }
+        if (isBoardFull(board)) {
+            gameActive = false;
+            refreshUI();
+            showResultPopup(null, '', true);
+            return true;
+        }
+        return false;
+    }
+    
+    function applyMove(idx, symbol, fromOnline = false) {
+        if (!gameActive) return false;
+        if (board[idx] !== '') return false;
+        if (currentPlayer !== symbol) return false;
+        board[idx] = symbol;
+        playBeep('move');
+        refreshUI();
+        if (evaluateAndEndGame()) return true;
+        currentPlayer = (currentPlayer === 'X') ? 'O' : 'X';
+        refreshUI();
+        if (gameMode === 'ai' && gameActive && currentPlayer === 'O') scheduleAIMove();
+        if (gameMode?.startsWith('online') && onlineChannel && !fromOnline && gameActive) {
+            onlineChannel.postMessage({ type: 'move', idx, symbol, nextPlayer: currentPlayer });
+        }
+        return true;
+    }
+    
+    // AI minimax
+    function minimax(b, depth, isMax) {
+        if (checkWinner(b, 'O')) return 10 - depth;
+        if (checkWinner(b, 'X')) return depth - 10;
+        if (isBoardFull(b)) return 0;
+        if (isMax) {
+            let best = -Infinity;
+            for (let i=0;i<9;i++) {
+                if (b[i] === '') {
+                    b[i] = 'O';
+                    let score = minimax(b, depth+1, false);
+                    b[i] = '';
+                    best = Math.max(score, best);
+                }
+            }
+            return best;
+        } else {
+            let best = Infinity;
+            for (let i=0;i<9;i++) {
+                if (b[i] === '') {
+                    b[i] = 'X';
+                    let score = minimax(b, depth+1, true);
+                    b[i] = '';
+                    best = Math.min(score, best);
+                }
+            }
+            return best;
+        }
+    }
+    
+    function getBestAIMove() {
+        let bestScore = -Infinity, bestMove = -1;
+        for (let i=0;i<9;i++) {
+            if (board[i] === '') {
+                board[i] = 'O';
+                let score = minimax(board, 0, false);
+                board[i] = '';
+                if (score > bestScore) { bestScore = score; bestMove = i; }
+            }
+        }
+        return bestMove;
+    }
+    
+    function scheduleAIMove() {
+        if (aiTimeout) clearTimeout(aiTimeout);
+        if (!gameActive || gameMode !== 'ai' || currentPlayer !== 'O') return;
+        aiTimeout = setTimeout(() => {
+            if (gameActive && gameMode === 'ai' && currentPlayer === 'O') {
+                const move = getBestAIMove();
+                if (move !== -1 && board[move] === '') applyMove(move, 'O');
+                else evaluateAndEndGame();
+            }
+            aiTimeout = null;
+        }, 180);
+    }
+    
+    function buildBoardUI() {
+        boardGrid.innerHTML = '';
+        for (let i=0;i<9;i++) {
+            const cell = document.createElement('button');
+            cell.classList.add('cell');
+            cell.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (!gameActive) return;
+                if (gameMode === 'ai' && currentPlayer === 'X') applyMove(i, 'X');
+                else if (gameMode === 'local') applyMove(i, currentPlayer);
+                else if (gameMode === 'online_host' && myRole === 'host' && currentPlayer === 'X') applyMove(i, 'X');
+                else if (gameMode === 'online_guest' && myRole === 'guest' && currentPlayer === 'O') applyMove(i, 'O');
+            });
+            boardGrid.appendChild(cell);
+        }
+        refreshUI();
+    }
+    
+    function resetGameLocally() {
+        if (aiTimeout) clearTimeout(aiTimeout);
+        board = ['','','','','','','','',''];
+        gameActive = true;
+        gameResultDiv.innerHTML = '';
+        gameResultDiv.style.background = 'transparent';
+        if (gameMode === 'ai') currentPlayer = 'X';
+        else if (gameMode === 'local') currentPlayer = 'X';
+        else if (gameMode === 'online_host') { currentPlayer = 'X'; if(onlineChannel) onlineChannel.postMessage({ type: 'reset' }); }
+        else if (gameMode === 'online_guest') { currentPlayer = 'O'; if(onlineChannel) onlineChannel.postMessage({ type: 'reset' }); }
+        refreshUI();
+    }
+    
+    // Online functions
+    function closeChannel() { if(onlineChannel) { onlineChannel.close(); onlineChannel = null; } }
+    function generateRoomCode() { return Math.random().toString(36).substring(2, 8).toUpperCase(); }
+    
+    function setupOnlineGame(role, code) {
+        closeChannel();
+        roomCode = code;
+        myRole = role;
+        gameMode = (role === 'host') ? 'online_host' : 'online_guest';
+        onlineChannel = new BroadcastChannel(`ttt_ultimate_${roomCode}`);
+        
+        onlineChannel.onmessage = (event) => {
+            const data = event.data;
+            if (data.type === 'move' && gameActive) {
+                const expectedSymbol = (myRole === 'host') ? 'O' : 'X';
+                if (data.symbol === expectedSymbol && board[data.idx] === '') {
+                    board[data.idx] = data.symbol;
+                    currentPlayer = data.nextPlayer;
+                    refreshUI();
+                    evaluateAndEndGame();
+                    refreshUI();
+                }
+            } else if (data.type === 'reset') {
+                board = ['','','','','','','','',''];
+                gameActive = true;
+                currentPlayer = (myRole === 'host') ? 'X' : 'O';
+                gameResultDiv.innerHTML = '';
+                refreshUI();
+            }
+        };
+        board = ['','','','','','','','',''];
+        gameActive = true;
+        currentPlayer = (role === 'host') ? 'X' : 'O';
+        refreshUI();
+        buildBoardUI();
+    }
+    
+    function showInvitePanel(code) {
+        onlineInvitePanel.style.display = 'block';
+        onlineInvitePanel.innerHTML = `
+            <div class="invite-panel">
+                <strong>🔗 SHARE INVITATION CODE</strong>
+                <div class="code-display">${code}</div>
+                <button id="copyCodeFinalBtn">📋 COPY CODE</button>
+                <button id="closeInviteFinalBtn" class="secondary" style="margin-left:8px">✖️ CLOSE</button>
+            </div>
+        `;
+        const copyBtn = document.getElementById('copyCodeFinalBtn');
+        const closeBtn = document.getElementById('closeInviteFinalBtn');
+        if (copyBtn) copyBtn.addEventListener('click', () => {
+            navigator.clipboard.writeText(code);
+            alert('✅ Invitation code copied! Share with friend.');
+        });
+        if (closeBtn) closeBtn.addEventListener('click', () => { onlineInvitePanel.style.display = 'none'; });
+    }
+    
+    function promptJoinCode() {
+        const modalDiv = document.createElement('div');
+        modalDiv.className = 'modal-overlay';
+        modalDiv.innerHTML = `
+            <div class="modal-card">
+                <h3>🔐 ENTER INVITATION CODE</h3>
+                <input type="text" id="joinCodeInput" placeholder="e.g., A7B3F9" maxlength="8" autocomplete="off" autofocus>
+                <div style="display:flex; gap:12px; margin-top:16px;">
+                    <button id="confirmJoinBtn">JOIN</button>
+                    <button id="cancelJoinBtn" class="secondary">CANCEL</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modalDiv);
+        const input = modalDiv.querySelector('#joinCodeInput');
+        const confirmBtn = modalDiv.querySelector('#confirmJoinBtn');
+        const cancelBtn = modalDiv.querySelector('#cancelJoinBtn');
+        const joinHandler = () => {
+            let rawCode = input.value.trim().toUpperCase();
+            if (rawCode.length === 0) {
+                alert('Please enter a valid code');
+                return;
+            }
+            const finalCode = rawCode.slice(0, 8);
+            setupOnlineGame('guest', finalCode);
+            gameModeTitle.innerText = `🌐 ${playerName} · JOINED: ${finalCode}`;
+            gameFooter.innerText = `Room ${finalCode} · You are O (${playerName})`;
+            onlineInvitePanel.style.display = 'none';
+            modeScreen.classList.remove('active');
+            gameScreen.classList.add('active');
+            document.body.removeChild(modalDiv);
+        };
+        confirmBtn.addEventListener('click', joinHandler);
+        cancelBtn.addEventListener('click', () => document.body.removeChild(modalDiv));
+        input.addEventListener('keypress', (e) => { if(e.key === 'Enter') joinHandler(); });
+    }
+    
+    function promptLocalPlayerNames() {
+        const modalDiv = document.createElement('div');
+        modalDiv.className = 'modal-overlay';
+        modalDiv.innerHTML = `
+            <div class="modal-card">
+                <h3>👥 LOCAL 2-PLAYER NAMES</h3>
+                <input type="text" id="player1NameInput" placeholder="Player 1 Name (X)" maxlength="20" autocomplete="off" value="${playerName}">
+                <input type="text" id="player2NameInput" placeholder="Player 2 Name (O)" maxlength="20" autocomplete="off">
+                <div style="display:flex; gap:12px; margin-top:16px;">
+                    <button id="startLocalBtn">START GAME</button>
+                    <button id="cancelLocalBtn" class="secondary">CANCEL</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modalDiv);
+        const p1Input = modalDiv.querySelector('#player1NameInput');
+        const p2Input = modalDiv.querySelector('#player2NameInput');
+        const startBtn = modalDiv.querySelector('#startLocalBtn');
+        const cancelBtn = modalDiv.querySelector('#cancelLocalBtn');
+        
+        const startLocalGame = () => {
+            const p1 = p1Input.value.trim();
+            const p2 = p2Input.value.trim();
+            if (p1) playerName = p1;
+            player2Name = p2 || 'Player 2';
+            
+            gameMode = 'local';
+            closeChannel();
+            gameModeTitle.innerText = `👥 ${playerName} vs ${player2Name}`;
+            gameFooter.innerText = `${playerName} (X) starts first`;
+            onlineInvitePanel.style.display = 'none';
+            winStreak = 0;
+            updateWinStreakUI();
+            buildBoardUI();
+            resetGameLocally();
+            modeScreen.classList.remove('active');
+            gameScreen.classList.add('active');
+            document.body.removeChild(modalDiv);
+        };
+        
+        startBtn.addEventListener('click', startLocalGame);
+        cancelBtn.addEventListener('click', () => document.body.removeChild(modalDiv));
+    }
+    
+    // Mode Starters
+    function startAI() {
+        gameMode = 'ai'; myRole = null; closeChannel();
+        gameModeTitle.innerText = `${playerName} · 🤖 VS UNBEATABLE AI`;
+        gameFooter.innerText = 'You are X · AI is O · win streak counts';
+        onlineInvitePanel.style.display = 'none';
+        winStreak = 0; updateWinStreakUI();
+        buildBoardUI();
+        resetGameLocally();
+        modeScreen.classList.remove('active');
+        gameScreen.classList.add('active');
+    }
+    
+    function startLocal() {
+        promptLocalPlayerNames();
+    }
+    
+    function startHost() {
+        const code = generateRoomCode();
+        setupOnlineGame('host', code);
+        gameModeTitle.innerText = `${playerName} · 🌐 HOST · CODE: ${code}`;
+        gameFooter.innerText = `Share code: ${code} · You are X (${playerName})`;
+        buildBoardUI();
+        resetGameLocally();
+        modeScreen.classList.remove('active');
+        gameScreen.classList.add('active');
+        showInvitePanel(code);
+    }
+    
+    function startJoin() {
+        promptJoinCode();
+    }
+    
+    function exitToMenu() {
+        if (aiTimeout) clearTimeout(aiTimeout);
+        closeChannel();
+        modeScreen.classList.add('active');
+        gameScreen.classList.remove('active');
+        gameMode = null;
+        onlineInvitePanel.style.display = 'none';
+    }
+    
+    // Login Handler
+    function handleLogin() {
+        const name = playerNameInput.value.trim();
+        if (name.length === 0) {
+            alert('Please enter your name to continue!');
+            playerNameInput.focus();
+            return;
+        }
+        playerName = name;
+        welcomeNameSpan.innerText = `Welcome, ${playerName}!`;
+        loginScreen.classList.remove('active');
+        modeScreen.classList.add('active');
+    }
+    
+    // Event binding
+    startGameBtn.addEventListener('click', handleLogin);
+    playerNameInput.addEventListener('keypress', (e) => { if(e.key === 'Enter') handleLogin(); });
+    document.getElementById('botModeBtn').addEventListener('click', startAI);
+    document.getElementById('twoPlayerBtn').addEventListener('click', startLocal);
+    document.getElementById('onlineHostBtn').addEventListener('click', startHost);
+    document.getElementById('onlineJoinBtn').addEventListener('click', startJoin);
+    resetBtn.addEventListener('click', () => { if(gameMode) resetGameLocally(); });
+    exitModeBtn.addEventListener('click', exitToMenu);
+    
+    buildBoardUI();
+    updateWinStreakUI(true);
+    playerNameInput.focus();
+    
+    // floating particles
+    for(let i=0;i<45;i++) {
+        let p = document.createElement('div');
+        p.classList.add('particle');
+        p.style.left = Math.random() * 100 + '%';
+        p.style.animationDuration = 7 + Math.random() * 15 + 's';
+        p.style.animationDelay = Math.random() * 12 + 's';
+        p.style.width = p.style.height = (2 + Math.random() * 4) + 'px';
+        document.body.appendChild(p);
+    }
+</script>
+</body>
+</html>
