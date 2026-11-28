@@ -1,78 +1,31 @@
-# Tic Tac Toe Game
+# Tic Tac Toe Arena
 
-A complete Tic Tac Toe implementation with two playable versions: Command-line and Web-based. Both versions feature an unbeatable AI opponent using the minimax algorithm.
+A neon-styled web Tic Tac Toe game built for solo and multiplayer gamers, featuring cross-device **Online Multiplayer (WebRTC P2P)**, **Local 2-Player**, and an **Unbeatable Minimax AI**.
 
 ## Features
 
-- **Two Game Modes:**
-  - Command-line Python version for terminal play
-  - Interactive HTML/JavaScript web version for browser play
-- **Intelligent AI:** Uses minimax algorithm for optimal play
-- **User-friendly:** Clear instructions and intuitive interface
-- **Responsive Design:** Web version works on desktop and mobile devices
+- **Online Multiplayer (Cross-Device & Same-Browser)**
+  - **Host & Join via Room Code:** Generate a 6-character room code or shareable `?room=CODE` invite link.
+  - **WebRTC Peer-to-Peer (PeerJS) + BroadcastChannel Fallback:** Works across different devices over the internet (no backend server required) and falls back seamlessly across browser tabs.
+  - **Live Gamer HUD:** Real-time connection status badge, player name exchange, scoreboard, alternating first-turn rounds, quick gamer emotes (`🔥 GG!`, `⚡ Nice!`, `😎 Easy`, `🤔 Hmm`, `👏 Rematch`), and synchronized rematches.
+- **Local 2-Player Mode:** Pass-and-play on the same device with custom player names and round-by-round score tracking.
+- **VS AI Arena:** Choose between **Unbeatable (Minimax)** and **Casual** AI difficulties.
+- **Gamer Profile & Stats:** Saves your Gamer Tag, sound preference, and career Wins / Draws / Losses / Best Streak in `localStorage`.
+- **Visual & Audio Polish:** Winning-line highlight animation, hover move previews, Web Audio synthesized SFX (with mute toggle), and responsive mobile/desktop layout.
 
 ## How to Play
 
-### Web Version (Recommended for ease of use)
+1. Open `index.html` in any modern web browser (or host it directly with GitHub Pages).
+2. Enter your **Gamer Tag**.
+3. Choose a mode:
+   - **Host Online Match:** Share the generated room code or invite link with a friend.
+   - **Join Online Match:** Enter your friend's room code (or open their `?room=CODE` link directly).
+   - **Local 2-Player:** Enter both player names and play on one screen.
+   - **VS AI Arena:** Challenge the Unbeatable or Casual AI.
 
-1. Open `index.html` in your web browser
-2. Click on any empty cell to make your move (you are X)
-3. The AI will automatically respond with its move (O)
-4. First player to get 3 in a row (horizontal, vertical, or diagonal) wins
-5. Click "New Game" to play again
+## Tech Stack
 
-### Command-line Version
-
-1. Install Python (3.6+)
-2. Open terminal/command prompt and navigate to the game folder:
-   ```
-   cd "path\to\tic tac toe game"
-   ```
-3. Run the game:
-   ```
-   python tic_tac_toe.py
-   ```
-4. Follow the on-screen instructions:
-   - The board positions are numbered 0-8
-   - Enter the position number (0-8) where you want to place your X
-   - The AI will automatically place its O
-
-## Game Rules
-
-- Players take turns placing their symbol (X or O) on empty cells
-- The first player to place three of their symbols in a horizontal, vertical, or diagonal line wins
-- If all 9 cells are filled and no one has won, the game is a draw
-- The AI is unbeatable - it plays optimally every turn
-
-## Position Guide (Command-line)
-
-```
- 0 | 1 | 2
------------
- 3 | 4 | 5
------------
- 6 | 7 | 8
-```
-
-## AI Algorithm
-
-The AI uses the **Minimax algorithm** with the following strategy:
-- Evaluates all possible future game states
-- Chooses the move that maximizes its chances of winning (or minimizes losses)
-- Guarantees the best possible play in every situation
-
-## Files
-
-- `index.html` - Interactive web-based game
-- `tic_tac_toe.py` - Command-line game (Python)
-- `README.md` - This file
-
-## Requirements
-
-- **For Web Version:** Any modern web browser (Chrome, Firefox, Safari, Edge, etc.)
-- **For Python Version:** Python 3.6 or higher
-
-## Enjoy!
-
-Whether you're playing in your browser or the command line, challenge yourself against the unbeatable AI!
-# Tic-Tac-Toe
+- Pure HTML5, CSS3, and Vanilla JavaScript (`index.html`)
+- [PeerJS](https://peerjs.com/) (WebRTC data channels for serverless online multiplayer)
+- `BroadcastChannel` API (local tab-to-tab fallback)
+- Web Audio API (synthesized sound effects)
